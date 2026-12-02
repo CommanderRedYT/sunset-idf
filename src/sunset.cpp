@@ -47,7 +47,7 @@ SunSet::SunSet() : m_latitude(0.0), m_longitude(0.0), m_julianDate(0.0), m_tzOff
  * It is not deprecated, as this is a valid construction, but the double is
  * preferred for correctness.
  */
-SunSet::SunSet(double lat, double lon, int tz) : m_latitude(lat), m_longitude(lon), m_julianDate(0.0), m_tzOffset(tz)
+SunSet::SunSet(const double lat, const double lon, const int tz) : m_latitude(lat), m_longitude(lon), m_julianDate(0.0), m_tzOffset(tz)
 {
 }
 
@@ -60,16 +60,7 @@ SunSet::SunSet(double lat, double lon, int tz) : m_latitude(lat), m_longitude(lo
  * This will create an object for a location with a double based
  * timezone value.
  */
-SunSet::SunSet(double lat, double lon, double tz) : m_latitude(lat), m_longitude(lon), m_julianDate(0.0), m_tzOffset(tz)
-{
-}
-
-/**
- * \fn SunSet::~SunSet()
- * 
- * The constructor has no value and does nothing.
- */
-SunSet::~SunSet()
+SunSet::SunSet(const double lat, const double lon, const double tz) : m_latitude(lat), m_longitude(lon), m_julianDate(0.0), m_tzOffset(tz)
 {
 }
 
@@ -90,7 +81,7 @@ SunSet::~SunSet()
  * timezone, and will not be deprecated. However, it is preferred to
  * use the double version going forward.
  */
-void SunSet::setPosition(double lat, double lon, int tz)
+void SunSet::setPosition(const double lat, const double lon, const int tz)
 {
     m_latitude = lat;
     m_longitude = lon;
@@ -113,7 +104,7 @@ void SunSet::setPosition(double lat, double lon, int tz)
  * and not use the setTZOffset() function ever, if you never
  * change timezone values.
  */
-void SunSet::setPosition(double lat, double lon, double tz)
+void SunSet::setPosition(const double lat, const double lon, const double tz)
 {
     m_latitude = lat;
     m_longitude = lon;
@@ -123,122 +114,120 @@ void SunSet::setPosition(double lat, double lon, double tz)
         m_tzOffset = 0.0;
 }
 
-double SunSet::degToRad(double angleDeg) const
+double SunSet::degToRad(const double angleDeg)
 {
     return (M_PI * angleDeg / 180.0);
 }
 
-double SunSet::radToDeg(double angleRad) const
+double SunSet::radToDeg(const double angleRad)
 {
     return (180.0 * angleRad / M_PI);
 }
 
-double SunSet::calcMeanObliquityOfEcliptic(double t) const
+double SunSet::calcMeanObliquityOfEcliptic(const double t)
 {
-    double seconds = 21.448 - t*(46.8150 + t*(0.00059 - t*(0.001813)));
-    double e0 = 23.0 + (26.0 + (seconds/60.0))/60.0;
+    const double seconds = 21.448 - t*(46.8150 + t*(0.00059 - t*(0.001813)));
+    const double e0 = 23.0 + (26.0 + (seconds/60.0))/60.0;
 
     return e0;              // in degrees
 }
 
-double SunSet::calcGeomMeanLongSun(double t) const
+double SunSet::calcGeomMeanLongSun(const double t)
 {
     if (std::isnan(t)) {
         return nan("");
     }
-    double L = 280.46646 + t * (36000.76983 + 0.0003032 * t);
+    const double L = 280.46646 + t * (36000.76983 + 0.0003032 * t);
 
     return std::fmod(L, 360.0);
 }
 
-double SunSet::calcObliquityCorrection(double t) const
+double SunSet::calcObliquityCorrection(const double t)
 {
-    double e0 = calcMeanObliquityOfEcliptic(t);
-    double omega = 125.04 - 1934.136 * t;
-    double e = e0 + 0.00256 * cos(degToRad(omega));
+    const double e0 = calcMeanObliquityOfEcliptic(t);
+    const double omega = 125.04 - 1934.136 * t;
+    const double e = e0 + 0.00256 * cos(degToRad(omega));
 
     return e;               // in degrees
 }
 
-double SunSet::calcEccentricityEarthOrbit(double t) const
+double SunSet::calcEccentricityEarthOrbit(const double t)
 {
-    double e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
+    const double e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
     return e;               // unitless
 }
 
-double SunSet::calcGeomMeanAnomalySun(double t) const
-{
-    double M = 357.52911 + t * (35999.05029 - 0.0001537 * t);
+double SunSet::calcGeomMeanAnomalySun(const double t) {
+    const double M = 357.52911 + t * (35999.05029 - 0.0001537 * t);
     return M;               // in degrees
 }
 
-double SunSet::calcEquationOfTime(double t) const
+double SunSet::calcEquationOfTime(const double t)
 {
-    double epsilon = calcObliquityCorrection(t);
-    double l0 = calcGeomMeanLongSun(t);
-    double e = calcEccentricityEarthOrbit(t);
-    double m = calcGeomMeanAnomalySun(t);
+    const double epsilon = calcObliquityCorrection(t);
+    const double l0 = calcGeomMeanLongSun(t);
+    const double e = calcEccentricityEarthOrbit(t);
+    const double m = calcGeomMeanAnomalySun(t);
     double y = tan(degToRad(epsilon)/2.0);
 
     y *= y;
 
-    double sin2l0 = sin(2.0 * degToRad(l0));
-    double sinm   = sin(degToRad(m));
-    double cos2l0 = cos(2.0 * degToRad(l0));
-    double sin4l0 = sin(4.0 * degToRad(l0));
-    double sin2m  = sin(2.0 * degToRad(m));
-    double Etime = y * sin2l0 - 2.0 * e * sinm + 4.0 * e * y * sinm * cos2l0 - 0.5 * y * y * sin4l0 - 1.25 * e * e * sin2m;
+    const double sin2l0 = sin(2.0 * degToRad(l0));
+    const double sinm   = sin(degToRad(m));
+    const double cos2l0 = cos(2.0 * degToRad(l0));
+    const double sin4l0 = sin(4.0 * degToRad(l0));
+    const double sin2m  = sin(2.0 * degToRad(m));
+    const double Etime = y * sin2l0 - 2.0 * e * sinm + 4.0 * e * y * sinm * cos2l0 - 0.5 * y * y * sin4l0 - 1.25 * e * e * sin2m;
     return radToDeg(Etime)*4.0;	// in minutes of time
 }
 
-double SunSet::calcTimeJulianCent(double jd) const
-{
-    double T = ( jd - 2451545.0)/36525.0;
+double SunSet::calcTimeJulianCent(const double jd) {
+    const double T = ( jd - 2451545.0)/36525.0;
     return T;
 }
 
-double SunSet::calcSunTrueLong(double t) const
+double SunSet::calcSunTrueLong(const double t)
 {
-    double l0 = calcGeomMeanLongSun(t);
-    double c = calcSunEqOfCenter(t);
+    const double l0 = calcGeomMeanLongSun(t);
+    const double c = calcSunEqOfCenter(t);
 
-    double O = l0 + c;
+    const double O = l0 + c;
     return O;               // in degrees
 }
 
-double SunSet::calcSunApparentLong(double t) const
+double SunSet::calcSunApparentLong(const double t)
 {
-    double o = calcSunTrueLong(t);
+    const double o = calcSunTrueLong(t);
 
-    double  omega = 125.04 - 1934.136 * t;
-    double  lambda = o - 0.00569 - 0.00478 * sin(degToRad(omega));
+    const double  omega = 125.04 - 1934.136 * t;
+    const double  lambda = o - 0.00569 - 0.00478 * sin(degToRad(omega));
     return lambda;          // in degrees
 }
 
-double SunSet::calcSunDeclination(double t) const
+double SunSet::calcSunDeclination(const double t)
 {
-    double e = calcObliquityCorrection(t);
-    double lambda = calcSunApparentLong(t);
+    const double e = calcObliquityCorrection(t);
+    const double lambda = calcSunApparentLong(t);
 
-    double sint = sin(degToRad(e)) * sin(degToRad(lambda));
-    double theta = radToDeg(asin(sint));
+    const double sint = sin(degToRad(e)) * sin(degToRad(lambda));
+    const double theta = radToDeg(asin(sint));
     return theta;           // in degrees
 }
 
-double SunSet::calcHourAngleSunrise(double lat, double solarDec, double offset) const
+double SunSet::calcHourAngleSunrise(const double lat, const double solarDec, const double offset)
 {
-    double latRad = degToRad(lat);
-    double sdRad  = degToRad(solarDec);
-    double HA = (acos(cos(degToRad(offset))/(cos(latRad)*cos(sdRad))-tan(latRad) * tan(sdRad)));
+    const double latRad = degToRad(lat);
+    const double sdRad  = degToRad(solarDec);
+    const double HA = (acos(cos(degToRad(offset))/(cos(latRad)*cos(sdRad))-tan(latRad) * tan(sdRad)));
 
     return HA;              // in radians
 }
 
-double SunSet::calcHourAngleSunset(double lat, double solarDec, double offset) const
+double SunSet::calcHourAngleSunset(const double lat, const double solarDec, const double offset)
 {
-    double latRad = degToRad(lat);
-    double sdRad  = degToRad(solarDec);
-    double HA = (acos(cos(degToRad(offset))/(cos(latRad)*cos(sdRad))-tan(latRad) * tan(sdRad)));
+    const double latRad = degToRad(lat);
+    const double sdRad  = degToRad(solarDec);
+    const double HA = (acos(cos(degToRad(offset))/(cos(latRad)*cos(sdRad))-tan(latRad) * tan(sdRad)));
 
     return -HA;              // in radians
 }
@@ -252,33 +241,31 @@ double SunSet::calcHourAngleSunset(double lat, double solarDec, double offset) c
  * 
  * A well known JD calculator
  */
-double SunSet::calcJD(int y, int m, int d) const
-{
+double SunSet::calcJD(int y, int m, const int d) {
     if (m <= 2) {
         y -= 1;
         m += 12;
     }
-    double A = floor(y/100);
-    double B = 2.0 - A + floor(A/4);
+    const double A = std::floor(y/100);
+    const double B = 2.0 - A + std::floor(A/4);
 
-    double JD = floor(365.25*(y + 4716)) + floor(30.6001*(m+1)) + d + B - 1524.5;
+    const double JD = std::floor(365.25*(y + 4716)) + std::floor(30.6001*(m+1)) + d + B - 1524.5;
     return JD;
 }
 
-double SunSet::calcJDFromJulianCent(double t) const
-{
-    double JD = t * 36525.0 + 2451545.0;
+double SunSet::calcJDFromJulianCent(const double t) {
+    const double JD = t * 36525.0 + 2451545.0;
     return JD;
 }
 
-double SunSet::calcSunEqOfCenter(double t) const
+double SunSet::calcSunEqOfCenter(const double t)
 {
-    double m = calcGeomMeanAnomalySun(t);
-    double mrad = degToRad(m);
-    double sinm = sin(mrad);
-    double sin2m = sin(mrad+mrad);
-    double sin3m = sin(mrad+mrad+mrad);
-    double C = sinm * (1.914602 - t * (0.004817 + 0.000014 * t)) + sin2m * (0.019993 - 0.000101 * t) + sin3m * 0.000289;
+    const double m = calcGeomMeanAnomalySun(t);
+    const double mrad = degToRad(m);
+    const double sinm = sin(mrad);
+    const double sin2m = sin(mrad+mrad);
+    const double sin3m = sin(mrad+mrad+mrad);
+    const double C = sinm * (1.914602 - t * (0.004817 + 0.000014 * t)) + sin2m * (0.019993 - 0.000101 * t) + sin3m * 0.000289;
 
     return C;		// in degrees
 }
@@ -296,9 +283,9 @@ double SunSet::calcSunEqOfCenter(double t) const
  * Note that this is the base calculation for all sunrise calls. The others just modify
  * the offset angle to account for the different needs.
  */
-double SunSet::calcAbsSunrise(double offset) const
+double SunSet::calcAbsSunrise(const double offset) const
 {
-    double t = calcTimeJulianCent(m_julianDate);
+    const double t = calcTimeJulianCent(m_julianDate);
     // *** First pass to approximate sunrise
     double  eqTime = calcEquationOfTime(t);
     double  solarDec = calcSunDeclination(t);
@@ -306,7 +293,7 @@ double SunSet::calcAbsSunrise(double offset) const
     double  delta = m_longitude + radToDeg(hourAngle);
     double  timeDiff = 4 * delta;	// in minutes of time
     double  timeUTC = 720 - timeDiff - eqTime;	// in minutes
-    double  newt = calcTimeJulianCent(calcJDFromJulianCent(t) + timeUTC/1440.0);
+    const double  newt = calcTimeJulianCent(calcJDFromJulianCent(t) + timeUTC/1440.0);
 
     eqTime = calcEquationOfTime(newt);
     solarDec = calcSunDeclination(newt);
@@ -331,9 +318,9 @@ double SunSet::calcAbsSunrise(double offset) const
  * Note that this is the base calculation for all sunset calls. The others just modify
  * the offset angle to account for the different needs.
 */
-double SunSet::calcAbsSunset(double offset) const
+double SunSet::calcAbsSunset(const double offset) const
 {
-    double t = calcTimeJulianCent(m_julianDate);
+    const double t = calcTimeJulianCent(m_julianDate);
     // *** First pass to approximate sunset
     double  eqTime = calcEquationOfTime(t);
     double  solarDec = calcSunDeclination(t);
@@ -341,7 +328,7 @@ double SunSet::calcAbsSunset(double offset) const
     double  delta = m_longitude + radToDeg(hourAngle);
     double  timeDiff = 4 * delta;	// in minutes of time
     double  timeUTC = 720 - timeDiff - eqTime;	// in minutes
-    double  newt = calcTimeJulianCent(calcJDFromJulianCent(t) + timeUTC/1440.0);
+    const double  newt = calcTimeJulianCent(calcJDFromJulianCent(t) + timeUTC/1440.0);
 
     eqTime = calcEquationOfTime(newt);
     solarDec = calcSunDeclination(newt);
@@ -362,7 +349,7 @@ double SunSet::calcAbsSunset(double offset) const
  * seem to be very useful, it's just confusing. This function is deprecated
  * but won't be removed unless that becomes necessary.
  */
-double SunSet::calcSunriseUTC()
+double SunSet::calcSunriseUTC() const
 {
     return calcAbsSunrise(SUNSET_OFFICIAL);
 }
@@ -375,7 +362,7 @@ double SunSet::calcSunriseUTC()
  * seem to be very useful, it's just confusing. This function is deprecated
  * but won't be removed unless that becomes necessary.
  */
-double SunSet::calcSunsetUTC()
+double SunSet::calcSunsetUTC() const
 {
     return calcAbsSunset(SUNSET_OFFICIAL);
 }
@@ -476,7 +463,7 @@ double SunSet::calcSunset() const
  * This function will return the sunrise in local time for your location for any
  * angle over the horizon, where < 90 would be above the horizon, and > 90 would be at or below.
  */
-double SunSet::calcCustomSunrise(double angle) const
+double SunSet::calcCustomSunrise(const double angle) const
 {
     return calcAbsSunrise(angle) + (60 * m_tzOffset);
 }
@@ -489,7 +476,7 @@ double SunSet::calcCustomSunrise(double angle) const
  * This function will return the sunset in local time for your location for any
  * angle over the horizon, where < 90 would be above the horizon, and > 90 would be at or below.
  */
-double SunSet::calcCustomSunset(double angle) const
+double SunSet::calcCustomSunset(const double angle) const
 {
     return calcAbsSunset(angle) + (60 * m_tzOffset);
 }
@@ -505,7 +492,7 @@ double SunSet::calcCustomSunset(double angle) const
  * our year month day into Julian before we use it. You get the Julian value for
  * free if you want it.
  */
-double SunSet::setCurrentDate(int y, int m, int d)
+double SunSet::setCurrentDate(const int y, const int m, const int d)
 {
 	m_year = y;
 	m_month = m;
@@ -527,7 +514,7 @@ double SunSet::setCurrentDate(int y, int m, int d)
  * This function is a holdover from the previous design using an integer timezone
  * and will not be deprecated. It is preferred to use the setTZOffset(doubble).
  */
-void SunSet::setTZOffset(int tz)
+void SunSet::setTZOffset(const int tz)
 {
     if (tz >= -12 && tz <= 14)
         m_tzOffset = static_cast<double>(tz);
@@ -545,7 +532,7 @@ void SunSet::setTZOffset(int tz)
  * your location. Forgetting this will result in return values that may actually
  * be negative in some cases.
  */
-void SunSet::setTZOffset(double tz)
+void SunSet::setTZOffset(const double tz)
 {
     if (tz >= -12 && tz <= 14)
         m_tzOffset = tz;
@@ -555,18 +542,18 @@ void SunSet::setTZOffset(double tz)
 
 /**
  * \fn int SunSet::moonPhase(int fromepoch) const
- * \param fromepoch time_t seconds from epoch to calculate the moonphase for
+ * \param from_epoch time_t seconds from epoch to calculate the moonphase for
  * 
  * This is a simple calculation to tell us roughly what the moon phase is
  * locally. It does not give position. It's roughly accurate, but not great.
  * 
  * The return value is 0 to 29, with 0 and 29 being hidden and 14 being full.
  */
-int SunSet::moonPhase(int fromepoch) const
+int SunSet::moonPhase(const int from_epoch)
 {
-	int moonepoch = 614100;
-    int phase = (fromepoch - moonepoch) % 2551443;
-    int res = static_cast<int>(floor(phase / (24 * 3600))) + 1;
+    constexpr int moonepoch = 614100;
+    const int phase = (from_epoch - moonepoch) % 2551443;
+    int res = static_cast<int>(std::floor(phase / (24 * 3600))) + 1;
 	
     if (res == 30)
         res = 0;
@@ -579,8 +566,8 @@ int SunSet::moonPhase(int fromepoch) const
  * 
  * Overload to set the moonphase for right now
  */
-int SunSet::moonPhase() const
+int SunSet::moonPhase()
 {
-    time_t t = std::time(0);
+    const time_t t = std::time(nullptr);
     return moonPhase(static_cast<int>(t));
 }

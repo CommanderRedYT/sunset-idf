@@ -68,7 +68,7 @@ public:
     SunSet();
     SunSet(double, double, int);
     SunSet(double, double, double);
-    ~SunSet();
+    ~SunSet() = default;
 
     static constexpr double SUNSET_OFFICIAL = 90.833;       /**< Standard sun angle for sunset */
     static constexpr double SUNSET_NAUTICAL = 102.0;        /**< Nautical sun angle for sunset */
@@ -80,49 +80,49 @@ public:
     void setTZOffset(int);
     void setTZOffset(double);
     double setCurrentDate(int, int, int);
-    double calcNauticalSunrise() const;
-    double calcNauticalSunset() const;
-    double calcCivilSunrise() const;
-    double calcCivilSunset() const;
-    double calcAstronomicalSunrise() const;
-    double calcAstronomicalSunset() const;
-    double calcCustomSunrise(double) const;
-    double calcCustomSunset(double) const;
-    [[deprecated("UTC specific calls may not be supported in the future")]] double calcSunriseUTC();
-    [[deprecated("UTC specific calls may not be supported in the future")]] double calcSunsetUTC();
-    double calcSunrise() const;
-    double calcSunset() const;
-    int moonPhase(int) const;
-    int moonPhase() const;
+    [[nodiscard]] double calcNauticalSunrise() const;
+    [[nodiscard]] double calcNauticalSunset() const;
+    [[nodiscard]] double calcCivilSunrise() const;
+    [[nodiscard]] double calcCivilSunset() const;
+    [[nodiscard]] double calcAstronomicalSunrise() const;
+    [[nodiscard]] double calcAstronomicalSunset() const;
+    [[nodiscard]] double calcCustomSunrise(double) const;
+    [[nodiscard]] double calcCustomSunset(double) const;
+    [[nodiscard]] [[deprecated("UTC specific calls may not be supported in the future")]] double calcSunriseUTC() const;
+    [[nodiscard]] [[deprecated("UTC specific calls may not be supported in the future")]] double calcSunsetUTC() const;
+    [[nodiscard]] double calcSunrise() const;
+    [[nodiscard]] double calcSunset() const;
+    static int moonPhase(int);
+    static int moonPhase();
     
 private:
-    double degToRad(double) const;
-    double radToDeg(double) const;
-    double calcMeanObliquityOfEcliptic(double) const;
-    double calcGeomMeanLongSun(double) const;
-    double calcObliquityCorrection(double) const;
-    double calcEccentricityEarthOrbit(double) const;
-    double calcGeomMeanAnomalySun(double) const;
-    double calcEquationOfTime(double) const;
-    double calcTimeJulianCent(double) const;
-    double calcSunTrueLong(double) const;
-    double calcSunApparentLong(double) const;
-    double calcSunDeclination(double) const;
-    double calcHourAngleSunrise(double, double, double) const;
-    double calcHourAngleSunset(double, double, double) const;
-    double calcJD(int,int,int) const;
-    double calcJDFromJulianCent(double) const;
-    double calcSunEqOfCenter(double) const;
-    double calcAbsSunrise(double) const;
-    double calcAbsSunset(double) const;
+    static double degToRad(double);
+    static double radToDeg(double);
+    static double calcMeanObliquityOfEcliptic(double);
+    static double calcGeomMeanLongSun(double);
+    static double calcObliquityCorrection(double) ;
+    static double calcEccentricityEarthOrbit(double);
+    static double calcGeomMeanAnomalySun(double);
+    static double calcEquationOfTime(double) ;
+    static double calcTimeJulianCent(double);
+    static double calcSunTrueLong(double) ;
+    static double calcSunApparentLong(double) ;
+    static double calcSunDeclination(double) ;
+    static double calcHourAngleSunrise(double, double, double) ;
+    static double calcHourAngleSunset(double, double, double) ;
+    static double calcJD(int,int,int);
+    static double calcJDFromJulianCent(double);
+    static double calcSunEqOfCenter(double) ;
+    [[nodiscard]] double calcAbsSunrise(double) const;
+    [[nodiscard]] double calcAbsSunset(double) const;
 
     double m_latitude;
     double m_longitude;
     double m_julianDate;
     double m_tzOffset;
-    int m_year;
-    int m_month;
-    int m_day;
+    int m_year{};
+    int m_month{};
+    int m_day{};
 };
 
 #endif
